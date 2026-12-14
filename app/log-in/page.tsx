@@ -14,6 +14,8 @@ import { TextLink } from '@/components/ui/text-link'
 // FD-ACC §2.5/§3.5's original Beta-scope exclusion, per founder decision
 // 2026-10-01 — the forgot-password link below is intentional, not drift.
 const GENERIC_ERROR = 'Email or password incorrect.'
+// Shown only when the sign-in was never judged: no answer, or a server failure. It says nothing about the account.
+const UNAVAILABLE_ERROR = "We can't reach Vizazi Care right now. Try again in a few minutes."
 
 export default function LogInPage() {
   const router = useRouter()
@@ -32,7 +34,8 @@ export default function LogInPage() {
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
 
     if (signInError) {
-      setError(GENERIC_ERROR)
+      const refused = !!signInError.status && signInError.status < 500
+      setError(refused ? GENERIC_ERROR : UNAVAILABLE_ERROR)
       setSubmitting(false)
       return
     }
